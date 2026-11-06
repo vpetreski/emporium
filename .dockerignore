@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+.vscode
+.env
+docs
+e2e
+scripts
+**/node_modules
+**/dist
+**/target
+**/coverage
+backend/src/main/resources/static
+*.md

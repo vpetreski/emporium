@@ -1,0 +1,37 @@
+name: emporium
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: emporium
+      POSTGRES_USER: ${POSTGRES_USER:-emporium}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-emporium}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d emporium"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    image: emporium:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/emporium
+      DATABASE_USERNAME: ${POSTGRES_USER:-emporium}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-emporium}
+      EMPORIUM_ADMIN_PASSWORD: ${EMPORIUM_ADMIN_PASSWORD:-admin123}
+      EMPORIUM_CUSTOMER_PASSWORD: ${EMPORIUM_CUSTOMER_PASSWORD:-customer123}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${LOG_FORMAT:-ecs}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    restart: unless-stopped
+
+volumes:
+  db-data:

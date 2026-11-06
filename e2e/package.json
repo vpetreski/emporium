@@ -1,0 +1,14 @@
+{
+  "name": "emporium-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "screenshots": "SCREENSHOTS=1 playwright test docs-screenshots"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@types/node": "^24.0.0"
+  }
+}

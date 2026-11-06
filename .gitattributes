@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+backend/mvnw text eol=lf
+samples/*.csv -text
+*.png binary

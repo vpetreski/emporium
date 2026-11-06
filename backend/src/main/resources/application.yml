@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: emporium
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/emporium}
+    username: ${DATABASE_USERNAME:emporium}
+    password: ${DATABASE_PASSWORD:emporium}
+    hikari:
+      maximum-pool-size: 20
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+server:
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+emporium:
+  security:
+    users:
+      - username: admin
+        password: ${EMPORIUM_ADMIN_PASSWORD:admin123}
+        roles: [ADMIN]
+      - username: customer
+        password: ${EMPORIUM_CUSTOMER_PASSWORD:customer123}
+        roles: [CUSTOMER]
+  imports:
+    max-rows: 10000
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "
