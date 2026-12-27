@@ -19,6 +19,7 @@ import io.emporium.payments.api.PaymentCard;
 import io.emporium.payments.api.PaymentGateway;
 import io.emporium.payments.api.PaymentRequest;
 import io.emporium.payments.api.PaymentResult;
+import io.emporium.shared.domain.DomainException;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -73,7 +74,8 @@ public class CheckoutService {
         Order placed;
         try {
             placed = transactions.execute(status -> reserveAndPlace(customer, key, fingerprint, command));
-        } catch (DuplicateIdempotencyKeyException e) {
+        } catch (DuplicateIdempotencyKeyException | DomainException e) {
+            // The request with this key that got there first may have taken the last units: its order is the answer.
             return replay(customer, key, fingerprint).orElseThrow(() -> e);
         }
         PaymentResult payment = authorize(placed, command.card());
