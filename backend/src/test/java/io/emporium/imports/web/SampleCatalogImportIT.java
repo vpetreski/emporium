@@ -223,6 +223,20 @@ class SampleCatalogImportIT {
     }
 
     @Test
+    void rejectsAFileWithNulCharactersAndSaysWhere() throws Exception {
+        String csv = "name,sku,description,category,price,stock,weight_kg\nDesk\0Lamp,DL-1,,Home,1.00,1,1\n";
+        MockMultipartFile file =
+                new MockMultipartFile("file", "nul.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8));
+
+        mvc.perform(multipart("/api/v1/imports").file(file).with(ADMIN).with(csrf()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("REJECTED"))
+                .andExpect(jsonPath("$.fileIssues[0].code").value("MALFORMED_CSV"))
+                .andExpect(jsonPath("$.fileIssues[0].message")
+                        .value("Line 2: the file contains a NUL character; save it as UTF-8 text"));
+    }
+
+    @Test
     void onlyAdministratorsCanImport() throws Exception {
         mvc.perform(multipart("/api/v1/imports")
                         .file(sample())

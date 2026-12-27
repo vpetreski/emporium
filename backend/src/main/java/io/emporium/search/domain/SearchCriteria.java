@@ -3,6 +3,7 @@ package io.emporium.search.domain;
 import io.emporium.shared.domain.InvalidValueException;
 import io.emporium.shared.domain.Money;
 import io.emporium.shared.domain.PageQuery;
+import io.emporium.shared.domain.PlainText;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -21,8 +22,8 @@ public record SearchCriteria(
     public static final int MAX_TEXT_LENGTH = 100;
 
     public SearchCriteria {
-        text = blankToNull(text);
-        category = blankToNull(category);
+        text = blankToNull(PlainText.requirePrintable("q", text));
+        category = blankToNull(PlainText.requirePrintable("category", category));
         Objects.requireNonNull(sort, "sort");
         Objects.requireNonNull(page, "page");
         if (text != null && text.length() > MAX_TEXT_LENGTH) {
