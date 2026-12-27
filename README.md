@@ -304,7 +304,7 @@ real image.
 | Suite | Count | Command | What it covers |
 |---|---:|---|---|
 | Backend unit tests | 99 | `cd backend && ./mvnw test` | value objects, validation messages, the CSV reader, the row parser, duplicate policy, payment rules, order state transitions, request fingerprints, controller mapping, architecture rules |
-| Backend integration tests | 53 | `cd backend && ./mvnw verify` | repositories, every API flow, the exact example CSV file, search relevance and typos, checkout with idempotency, 20 buyers racing for 5 units, opposite-order multi-line checkouts, security headers, CSRF, problem responses, the OpenAPI document, UI routing |
+| Backend integration tests | 54 | `cd backend && ./mvnw verify` | repositories, every API flow, the exact example CSV file, search relevance and typos, checkout with idempotency, 20 buyers racing for 5 units, opposite-order multi-line checkouts, security headers, CSRF, problem responses, the OpenAPI document, UI routing |
 | Frontend unit tests | 29 | `cd frontend && npm test` | money formatting, the cart reducer, the API client and CSRF retry, markup rendered as text, the import report, test cards, search parameters |
 | Smoke test | 1 script | `./scripts/smoke.sh` | the running container: import, apply, typo search, an approved, a declined and a replayed checkout |
 | End-to-end tests | 5 | `cd e2e && npx playwright test` | a purchase with a typo in the search, a declined card, product administration, a conflicting edit, the CSV import in the UI |

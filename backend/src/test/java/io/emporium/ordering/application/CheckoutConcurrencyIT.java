@@ -107,6 +107,24 @@ class CheckoutConcurrencyIT {
         assertThat(stock(lamp)).isEqualTo(8);
     }
 
+    @Test
+    void concurrentRetriesForTheLastUnitAllGetTheOrderThatTookIt() throws Exception {
+        for (int round = 0; round < 10; round++) {
+            Product lamp = create("DL-10" + round, "Desk Lamp", 1);
+            IdempotencyKey sharedKey = new IdempotencyKey("retry-" + UUID.randomUUID());
+
+            List<Object> outcomes = runConcurrently(
+                    8,
+                    i -> () -> checkout.checkout("buyer", sharedKey, command(List.of(line(lamp, 1))))
+                            .order()
+                            .id());
+
+            assertThat(outcomes).doesNotHaveAnyElementsOfTypes(Throwable.class);
+            assertThat(outcomes.stream().distinct()).hasSize(1);
+            assertThat(stock(lamp)).isZero();
+        }
+    }
+
     private List<Object> runConcurrently(int tasks, TaskFactory factory) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         List<Future<Object>> futures = new ArrayList<>();
