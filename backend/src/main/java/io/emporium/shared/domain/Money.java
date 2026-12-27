@@ -8,6 +8,7 @@ public record Money(BigDecimal amount) implements Comparable<Money> {
 
     public static final String CURRENCY = "USD";
     public static final int SCALE = 2;
+    public static final int MAX_INTEGER_DIGITS = 10;
     public static final Money ZERO = new Money(BigDecimal.ZERO);
 
     public Money {
@@ -15,8 +16,14 @@ public record Money(BigDecimal amount) implements Comparable<Money> {
         if (amount.signum() < 0) {
             throw new InvalidValueException("must not be negative");
         }
-        if (amount.stripTrailingZeros().scale() > SCALE) {
+        BigDecimal plain = amount.stripTrailingZeros();
+        if (plain.scale() > SCALE) {
             throw new InvalidValueException("must have at most 2 decimal places");
+        }
+        // Checked before setScale, which would write out every digit of an amount such as 1e100000000.
+        if ((long) plain.precision() - plain.scale() > MAX_INTEGER_DIGITS) {
+            throw new InvalidValueException(
+                    "must have at most " + MAX_INTEGER_DIGITS + " digits before the decimal point");
         }
         amount = amount.setScale(SCALE, RoundingMode.UNNECESSARY);
     }

@@ -76,6 +76,12 @@ class CsvReaderTest {
         assertThatThrownBy(() -> readAll(latin1)).hasMessageContaining("not valid UTF-8");
     }
 
+    @Test
+    void rejectsNulCharacters() {
+        assertThatThrownBy(() -> readAll("name,sku\nDesk\0Lamp,DL-1"))
+                .hasMessage("Line 2: the file contains a NUL character; save it as UTF-8 text");
+    }
+
     private static List<CsvRecord> readAll(String text) throws Exception {
         return readAll(text.getBytes(StandardCharsets.UTF_8));
     }

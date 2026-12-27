@@ -138,6 +138,9 @@ class ProductApiIT {
         mvc.perform(get("/api/v1/products").param("size", "500").with(ADMIN))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("size must be between 1 and 100"));
+        mvc.perform(get("/api/v1/products").param("q", "running\0").with(ADMIN))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("q must not contain control characters"));
     }
 
     private String create(String json) throws Exception {

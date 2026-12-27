@@ -1,6 +1,7 @@
 package io.emporium.shared.domain;
 
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 public final class PlainText {
 
@@ -14,6 +15,13 @@ public final class PlainText {
 
     public static boolean containsControlCharacters(String value, boolean allowLineBreaks) {
         return value.chars().anyMatch(c -> Character.isISOControl(c) && !(allowLineBreaks && isLineBreakOrTab(c)));
+    }
+
+    public static @Nullable String requirePrintable(String name, @Nullable String value) {
+        if (value != null && containsControlCharacters(value, true)) {
+            throw new InvalidValueException(name + " must not contain control characters");
+        }
+        return value;
     }
 
     private static boolean isLineBreakOrTab(int c) {

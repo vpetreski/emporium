@@ -18,6 +18,7 @@ import io.emporium.support.DatabaseCleaner;
 import io.emporium.support.IntegrationTest;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -111,6 +112,14 @@ class ProductSearchIT {
         mvc.perform(get("/api/v1/search/products").param("minPrice", "-1"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("minPrice"));
+        mvc.perform(get("/api/v1/search/products").param("maxPrice", "1e100000000"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("maxPrice"));
+        for (String parameter : List.of("q", "category")) {
+            mvc.perform(get("/api/v1/search/products").param(parameter, "speaker\0"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.detail").value(parameter + " must not contain control characters"));
+        }
     }
 
     @Test

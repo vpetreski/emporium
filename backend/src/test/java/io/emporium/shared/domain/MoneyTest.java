@@ -38,6 +38,15 @@ class MoneyTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"10000000000", "1e100000000", "1e2147483647"})
+    void rejectsAmountsTooLargeToStoreWithoutWritingThemOut(String value) {
+        assertThatThrownBy(() -> Money.of(value))
+                .isInstanceOf(InvalidValueException.class)
+                .hasMessage("must have at most 10 digits before the decimal point");
+        assertThat(Money.of("9999999999.99").toString()).isEqualTo("9999999999.99");
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"free", "$29.99", "", "1,299.00"})
     void rejectsTextThatIsNotADecimal(String value) {
         assertThatThrownBy(() -> Money.of(value)).isInstanceOf(InvalidValueException.class);

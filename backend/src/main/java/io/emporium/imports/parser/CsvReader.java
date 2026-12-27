@@ -19,6 +19,7 @@ public final class CsvReader implements Closeable {
 
     private static final int END = -1;
     private static final int NONE = -2;
+    private static final int NUL = 0;
     private static final int BYTE_ORDER_MARK = '﻿';
 
     private final Reader reader;
@@ -128,6 +129,9 @@ public final class CsvReader implements Closeable {
                 if (c == BYTE_ORDER_MARK) {
                     c = reader.read();
                 }
+            }
+            if (c == NUL) {
+                throw new CsvFormatException(line, "the file contains a NUL character; save it as UTF-8 text");
             }
             return c;
         } catch (CharacterCodingException e) {
