@@ -23,6 +23,7 @@ the same container.
 - [Testing strategy](#testing-strategy)
 - [Production next steps](#production-next-steps)
 - [Repository layout](#repository-layout)
+- [License](#license)
 
 ## Run it
 
@@ -361,3 +362,8 @@ docs/               data quality report and screenshots
 ```
 
 ![Product administration](docs/images/admin-products.png)
+
+## License
+
+The code is under the [MIT License](LICENSE). The example catalogue in `samples/` was downloaded, not written for this
+project, and is not covered by it.
